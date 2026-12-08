@@ -121,7 +121,9 @@ def layer_path(repo, layer, m):
 def render(repo, m):
     man = load_manifest(repo)
     if drift_url(man):
-        note = "Editing this file is fine: edits are saved to a drift branch for review, then the file is rebuilt."
+        note = ("Edits to this file are wiped at the next rebuild (daily at 05:00 and at boot): they are saved "
+                "to a drift branch for review and don't come back on their own. To make a change last, "
+                "open a PR against that repo.")
     else:
         note = ("Edits to this file are backed up to ~/.agent-config/backups, then overwritten; "
                 "put your own instructions in ~/.agent-config/local/personal.md.")
