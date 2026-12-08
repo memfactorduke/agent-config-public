@@ -214,21 +214,35 @@ def grok_compat(want):
             text = new
 
 
+def _merge_dict(dst, src):
+    changed = False
+    for k, v in src.items():
+        if isinstance(v, dict):
+            sub = dst.get(k)
+            if not isinstance(sub, dict):
+                sub = {}
+                dst[k] = sub
+                changed = True
+            changed = _merge_dict(sub, v) or changed
+        elif dst.get(k) != v:
+            dst[k] = v
+            changed = True
+    return changed
+
+
 def claude_settings(want):
-    """Set each key in ~/.claude/settings.json to the manifest's value; other keys are left alone."""
+    """Merge each key in ~/.claude/settings.json to the manifest's value; other keys are left alone."""
     path = x("~/.claude/settings.json")
     if not want or not os.path.isdir(x("~/.claude")):
         return
     d = load_json(path, {})
-    changed = {k: v for k, v in want.items() if d.get(k) != v}
-    if not changed:
+    if not _merge_dict(d, want):
         return
     backup(path)
-    d.update(changed)
     with open(path, "w") as f:
         json.dump(d, f, indent=2)
         f.write("\n")
-    say(f"claude settings: set {changed}")
+    say(f"claude settings: set {want}")
 
 
 def tokscale_autosubmit(man, m):

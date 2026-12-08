@@ -4,7 +4,7 @@ Finish the whole job before handing back. Do every step you can yourself: look t
 
 When I say something exists and you can't find it, treat that as a lead and keep digging: other search terms, current docs, the actual UI. Before recommending or concluding, compare the credible alternatives and verify the facts that matter.
 
-When I need to decide, explain the options in plain English and recommend one. Reports and comparisons I ask for come as a polished, clearly laid out, visually designed HTML page, rendered and checked before you hand it over.
+When I need to decide, explain the options in plain English without jargon and recommend one. Skip unrequested rate limits or safeguards on personal tools. Reports and comparisons I ask for come as a polished, clearly laid out, visually designed HTML page, rendered and checked before you hand it over.
 
 ## Proof
 
@@ -66,4 +66,6 @@ Before each batch of actions, confirm the window or tab by its title and URL. Le
 
 ## Shell
 
-`until ! pgrep -f "<pattern>"` never exits, because the loop's own command line matches the pattern. Wait on a marker in the output file instead.
+- `until ! pgrep -f "<pattern>"` never exits, because the loop's own command line matches the pattern. Wait on a marker in the output file instead.
+- For Python scripts needing third-party packages (Pillow, NumPy, pypdf), use `uv run --with <pkg>` or the project's venv, not bare `python3`.
+- Use `ffmpeg -fps_mode` instead of removed `-vsync`. Keep `preview_evaluate` short (< 15s; batch large pages) and wrap `await` in `(async () => { ... })()`.

@@ -6,6 +6,8 @@ Codex's built-in subagents run only on this machine. Use them just for subagents
 
 When a thread ends, save durable lessons to the project's notes, linked from its AGENTS.md. A thread with no new lesson needs no entry.
 
+In read-only sandboxes, avoid shell heredocs (`<<EOF` fails on temp-file creation); use `python3 -c` or read files directly.
+
 ## Deleting files
 
 Codex holds any `rm` with `-f`, `-rf`, `-fr` or `--force` for my approval, even in Full Access, and the thread stalls until I answer. That covers an `rm` anywhere in the command: inside a longer script, after `sudo` or `env`, or in a `trap` cleanup. Delete with `find` instead, which runs straight through:
