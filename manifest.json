@@ -38,6 +38,15 @@
       ],
       "only_if_exists": "~/.config/opencode"
     },
+    "antigravity": {
+      "path": "~/.gemini/GEMINI.md",
+      "layers": [
+        "core",
+        "personal",
+        "machine"
+      ],
+      "only_if_exists": "~/.gemini"
+    },
     "pi": {
       "path": "~/.pi/agent/AGENTS.md",
       "layers": [

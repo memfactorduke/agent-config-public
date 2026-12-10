@@ -44,7 +44,7 @@ Fill in every row. Use the command first, and ask the user only when the command
 
 ## 5. Move the user's existing instructions over
 
-The first sync replaces these files: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.grok/AGENTS.md`, `~/.config/opencode/AGENTS.md` and `~/.pi/agent/AGENTS.md`. It backs them up first, but anything the user wrote there stops applying. Skip any file whose first line starts with `> Built daily from` (agent-config already built it) and any file that doesn't exist. Read the rest in full, along with `$AC/repo/core.md` and `$AC/repo/providers/`. For each instruction in them:
+The first sync replaces these files: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.grok/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.pi/agent/AGENTS.md` and `~/.gemini/GEMINI.md`. It backs them up first, but anything the user wrote there stops applying. Skip any file whose first line starts with `> Built daily from` (agent-config already built it) and any file that doesn't exist. Read the rest in full, along with `$AC/repo/core.md` and `$AC/repo/providers/`. For each instruction in them:
 
 - **Already covered** by core or a provider file: drop it.
 - **About the user**, true on every machine (preferences, identity, accounts): add it to `personal.md`.

@@ -2,7 +2,7 @@
 
 # agent-config
 
-Global instructions, plugins, skills and MCP servers for coding agents (Claude Code, Codex, Grok, OpenCode, Pi), kept identical on every machine you use. It assumes [T3 Code](https://github.com/pingdotgg/t3code) for orchestration, [pstack](https://github.com/cursor/plugins) for subagent roles, and a tailnet between your machines.
+Global instructions, plugins, skills and MCP servers for coding agents (Claude Code, Codex, Grok, OpenCode, Pi, Antigravity), kept identical on every machine you use. It assumes [T3 Code](https://github.com/pingdotgg/t3code) for orchestration, [pstack](https://github.com/cursor/plugins) for subagent roles, and a tailnet between your machines.
 
 This repo is a public, anonymized mirror of a working setup. It updates automatically whenever the original changes. Everything that's specific to one person or one computer is left out; you supply your own in `~/.agent-config/local/`, and sync never overwrites it.
 
