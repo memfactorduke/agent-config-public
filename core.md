@@ -10,10 +10,13 @@ When I need to decide, explain the options in plain English without jargon and r
 
 Finished work comes with proof I can check at a glance on my phone: a screenshot, a short recording, the rendered page, or the passing tests plus one live request. A claim alone isn't done. The `proof` skill has the recipe for each kind of work.
 
+When a Markdown image or link points to a path with a space in it (`/Volumes/My Drive/...`), wrap the path in angle brackets: `![Render](</Volumes/My Drive/renders/front.png>)`. Without them the image doesn't render and the line shows as plain text.
+
 ## Models and subagents
 
 - Subagents run the latest GPT Sol, with two exceptions: UI work runs the latest Claude Opus, and computer use runs the latest GPT Astra. Always high reasoning effort.
 - Images are always made by Sol, even for UI work: generating or editing an image needs Codex's built-in `image_gen` tool, which no Claude model has. Codex shows that tool only when it is signed in with ChatGPT, so send image work to a machine where it is.
+- Leave the Storyblocks MCP alone unless I ask for Storyblocks by name. That includes reference photos for an image job: `image_gen` makes images, and web search finds references.
 - Claude models always run at standard speed. Astra computer-use subagents always run at fast speed (`serviceTier: "priority"`, which Codex labels "Fast"). Sol subagents use their parent's speed tier; under a Claude parent, `default`.
 - Start every Sol prompt with `$pstack:poteto-mode` on its own line, then the brief. Computer-use prompts leave that line out and start with the brief; they skip poteto mode.
 - Set effort and speed explicitly on every spawn; the tools' defaults differ. T3 `delegate_task`: Sol → `reasoningEffort: "high"`, `serviceTier` = parent's; Astra → `reasoningEffort: "high"`, `serviceTier: "priority"`; Claude → `effort: "high"`, `fastMode: false`.

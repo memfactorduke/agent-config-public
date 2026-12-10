@@ -34,7 +34,7 @@ Completion criterion: every distinct change in the hand-back has at least one pr
 
 ## 2. Attach
 
-- In the final reply, put the proof right after the summary: embed images with markdown image syntax and their absolute paths, give recordings and pages as absolute paths, and put command output in a short code block, trimmed to the lines that matter.
+- In the final reply, put the proof right after the summary: embed images with markdown image syntax and their absolute paths (in angle brackets when the path has a space: `![Front](</Volumes/My Drive/proof/front.png>)`), give recordings and pages as absolute paths, and put command output in a short code block, trimmed to the lines that matter.
 - One line per item: what it shows, then the proof itself.
 - A subagent includes its proof paths and output in its final message, so the parent can check them and pass them on.
 - When something can't be proven (it needs the user's login, a device you can't reach, or a future event), say exactly what's unproven and why, in the list of what's left.
