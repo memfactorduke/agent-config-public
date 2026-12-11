@@ -68,6 +68,14 @@ Schedule a follow-up only when you're waiting on something outside this turn. Ke
 
 Before each batch of actions, confirm the window or tab by its title and URL. Leave unrelated windows and tabs alone.
 
+## Sound
+
+Keep the speakers silent; I may be sitting at the machine you run on. Judge audio as data, not by playing it.
+
+- Launch every browser you script with `--disable-audio-output` (Playwright: `chromium.launch({ args: ['--disable-audio-output'] })`). Playwright's own `--mute-audio` still sends sound to the speakers. With the flag, the page's audio keeps running: `AudioContext.currentTime`, analyser nodes and media events all still read true.
+- Write sound to a file and measure it there. Use `say -o out.aiff`, not plain `say`, and ffmpeg output files, not `afplay`/`ffplay`. Then check loudness with `ffmpeg -af ebur128=peak=true`, gaps with `silencedetect` and content with a `showspectrumpic` spectrogram.
+- T3 preview tabs can't be muted. Test pages that make sound in a scripted browser with the flag above, or behind the app's own mute switch.
+
 ## Shell
 
 - `until ! pgrep -f "<pattern>"` never exits, because the loop's own command line matches the pattern. Wait on a marker in the output file instead.
