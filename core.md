@@ -32,7 +32,6 @@ Every job has a role, and every role has a model. To change which model does a j
 - Leave the Storyblocks MCP alone unless I ask for Storyblocks by name. That includes reference photos for an image job: `image_gen` makes images, and web search finds references.
 - Fable runs as a Reviewer and as the Advisor. In any other role, only when I ask. Never `max` effort.
 - Speed: standard is `fastMode: false` on Claude and `serviceTier: "default"` on GPT. Fast is `serviceTier: "priority"`, which Codex labels "Fast". The Artist uses its parent's speed tier; under a Claude parent, `default`. Neon has no speed setting.
-- Start every Designer, Artist and GPT Reviewer prompt with `$pstack:poteto-mode` on its own line, then the brief. Every other prompt starts with the brief.
 - Set the role's effort and speed explicitly on every spawn; the tools' defaults differ. T3 `delegate_task` names them: Neon → `providerInstanceId: "acpRegistry_antigravity"`, `model: "gemini-4-neon"`, `thought_level`; GPT → `reasoningEffort`, `serviceTier`; Claude → `effort`, `fastMode`.
 
 ## Parallel work
