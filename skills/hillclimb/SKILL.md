@@ -32,13 +32,13 @@ Infer what's missing, and state your inferences in the same message as the setup
 
 1. **Threshold** out of 10: 9 (recommended), 8, 10.
 2. **Max rounds**: no cap (recommended; a plateau still ends the run on its own, see Autopilot), 5, 10.
-3. **Reviewers**: the models you listed, more than one allowed. Pre-mark the latest Claude Opus and the latest GPT Sol. If either is unreachable, pre-mark the strongest reachable model from another provider in its place.
+3. **Reviewers**: the models you listed, more than one allowed. Pre-mark the Reviewers your instructions name; if they name none, the latest Claude Opus and the latest GPT Sol. If either is unreachable, pre-mark the strongest reachable model from another provider in its place.
 
 Each chosen model gets one reviewer.
 
 Use your harness's question tool (`AskUserQuestion` in Claude Code, `request_user_input` in Codex) as far as its limits allow. Ask whatever it can't hold as a numbered list in chat, with your recommendations marked, then end your turn and start when the user replies. Use the recommendations without asking only if the user says not to ask.
 
-**Map the council.** Give each reviewer a slot ID, a short name for its model (`opus`, `sol`). Map each slot to the tool that will start it, its model, and a machine where it can read the workspace and see the work. If your instructions name a remote machine for subagents, run reviewers there by default, and keep a slot local only when it needs something that can't be copied, such as a running local server or a device. Before every round, copy the workspace to each reviewer's machine (`rsync -a`), and give the reviewer paths in that copy. If a slot can't run, tell the user and get a revised council before you start.
+**Map the council.** Give each reviewer a slot ID, a short name for its model (`fable`, `astra`). Map each slot to the tool that will start it, its model, and a machine where it can read the workspace and see the work. If your instructions name a remote machine for subagents, run reviewers there by default, and keep a slot local only when it needs something that can't be copied, such as a running local server or a device. Before every round, copy the workspace to each reviewer's machine (`rsync -a`), and give the reviewer paths in that copy. If a slot can't run, tell the user and get a revised council before you start.
 
 **Define the pass.** The overall score must reach the threshold. So must every criterion the user named as a target; by default, that's all of them. Every hard requirement must hold, and the reviewer must report no blockers (for a candidate set, none tagged with that candidate's ID).
 
