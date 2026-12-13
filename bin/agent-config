@@ -287,11 +287,19 @@ def tokscale_autosubmit(man, m):
 
 # ---------- plugins & MCP ----------
 
+def pause(man):
+    """The manifest's optional `pause` block: a reversible test that turns most skills and plugins off."""
+    p = man.get("pause") or {}
+    return {"keep_skills": set(p.get("keep_skills", [])), "plugins": set(p.get("plugins", [])),
+            "files": set(p.get("files", [])), "on": bool(p)}
+
+
 def plugins(man, m):
     hc, hx = have("claude"), have("codex")
+    paused = pause(man)["plugins"]
     claude_ids = run(["claude", "plugin", "list", "--json"], check=False).stdout if hc else ""
     codex_ids = run(["codex", "plugin", "list"], check=False).stdout if hx else ""
-    for mk in {p["marketplace"] for p in man["plugins"] if p.get("marketplace")}:
+    for mk in {p["marketplace"] for p in man["plugins"] if p.get("marketplace") and on(p["machines"], m, man)}:
         if hc:
             run(["claude", "plugin", "marketplace", "add", mk], check=False)
         if hx:
@@ -302,6 +310,14 @@ def plugins(man, m):
         run(["codex", "plugin", "marketplace", "upgrade"], check=False)
     for p in man["plugins"]:
         if not on(p["machines"], m, man):
+            continue
+        if p["id"] in paused:                            # paused: uninstall now, reinstalled once unpaused
+            if "claude" in p["tools"] and hc and p["id"] in claude_ids:
+                r = run(["claude", "plugin", "uninstall", p["id"]], check=False)
+                say(f"claude plugin {p['id']}: {'paused (uninstalled)' if r.returncode == 0 else 'FAILED to pause ' + r.stderr.strip()[:200]}")
+            if "codex" in p["tools"] and hx and re.search(rf"^{re.escape(p['id'])}\s+installed", codex_ids, re.M):
+                r = run(["codex", "plugin", "remove", p["id"]], check=False)
+                say(f"codex plugin {p['id']}: {'paused (removed)' if r.returncode == 0 else 'FAILED to pause ' + r.stderr.strip()[:200]}")
             continue
         if "claude" in p["tools"] and hc:
             r = run(["claude", "plugin", "install", "--scope", "user", p["id"]], check=False)
@@ -463,6 +479,9 @@ def skills(man, m, state, cleanup):
             spec = src["skills"][name] if "dir" in src else src["machines"]
             if on(spec, m, man):
                 want[name] = (src["name"], folder)
+    p = pause(man)
+    if p["on"]:                                          # dropped skills are backed up and removed below
+        want = {n: v for n, v in want.items() if n in p["keep_skills"]}
     for d in man["skill_dirs"]:
         d = x(d)
         os.makedirs(d, exist_ok=True)
@@ -541,6 +560,14 @@ def cmd_sync(cleanup=False):
             continue
         write_managed(state, m, tool, f["path"], f["text"], os.path.basename(os.path.dirname(x(f["path"]))) + "-" + os.path.basename(f["path"]), durl)
     for f in man["files"]:
+        if f["src"] in pause(man)["files"]:
+            dest = x(f["dest"])
+            if os.path.lexists(dest):
+                backup(dest)
+                os.unlink(dest)
+                say(f"paused: removed {f['dest']}")
+            state["written"].pop(dest, None)
+            continue
         src = os.path.join(f.get("_base", REPO), f["src"])
         write_managed(state, m, f["src"], f["dest"], open(src).read(), f["src"], durl)
     grok_compat(man.get("grok_config", {}))
