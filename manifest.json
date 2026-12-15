@@ -213,6 +213,7 @@
       "name": "local",
       "dir": "skills",
       "skills": {
+        "be-brutal": "all",
         "prototype": "all",
         "resolving-merge-conflicts": "all",
         "deslop": "all",
