@@ -66,6 +66,8 @@ On the remote box itself, run subagents locally, except Mac-only work, which goe
 
 Commit with the git identity under "Me and my machines". Check for a repo-local identity override before the first commit in a repo.
 
+Before handing code changes back to me in a repo with a remote, commit, push to a branch (never the default branch unless I ask), and have a PR up on GitHub—don't stop at a local commit and ask whether to push or open one. Use a ready PR when the work is done and verified, or a draft PR when it's still in progress or waiting on a decision from me. If the branch already has a PR, push your updates to it (and mark a draft ready once the work is finished). Don't merge unless I ask.
+
 ## Dev servers
 
 I'm usually on another machine. Bind dev servers to `0.0.0.0` and give me the tailnet URL, `http://<this-host>.<tailnet>.ts.net:<port>`, with the tailnet named under "Me and my machines". Next.js also needs that host in `allowedDevOrigins`, or pages render but never hydrate.
