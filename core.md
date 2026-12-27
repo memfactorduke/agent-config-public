@@ -34,6 +34,8 @@ When a Markdown image or link points to a path with a space in it (`/Volumes/My 
 
 When parts of a task can run in parallel, run them in parallel with multiple subagents by default.
 
+Never tell me a provider (Codex, Claude or any other) is signed out or unavailable because a status check says so, such as `canRunChildTask: false` or a failed probe in `orchestrator_capabilities`. The check can be wrong while jobs run fine. Send a one-word test job first. If it answers, use the provider and don't mention it. Report a problem only when the job itself fails, and quote its error.
+
 ## Where subagents run
 
 My remote box, with its T3 IDs, is named under "Me and my machines". If none is named there, run subagents on this machine and skip this section.
