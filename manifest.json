@@ -220,6 +220,7 @@
         "fix-ci": "all",
         "hillclimb": "all",
         "proof": "all",
+        "bro": "all",
         "video-craft": "all"
       }
     }
