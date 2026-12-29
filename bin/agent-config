@@ -6,6 +6,7 @@
   agent-config render M DIR    write machine M's instruction files into DIR (no side effects)
   agent-config drift           show local edits saved on drift/<machine> branches
   agent-config status          what's managed here, plus unmanaged extras
+  agent-config keys [HOST ...]  copy this machine's OpenCode keys to HOST over SSH (default: every machine that uses them)
 
 Your own layers live in ~/.agent-config/local/, which sync never overwrites:
   personal.md            about you: identity, tailnet, remote box (the "personal" layer)
@@ -25,7 +26,7 @@ LOCAL = os.path.join(BASE, "local")          # this person's own layers and mani
 UPSTREAM = os.path.join(BASE, "upstream")
 STATE = os.path.join(BASE, "state.json")
 SKIP = set(os.environ.get("AGENT_CONFIG_SKIP", "").split(","))  # testing: e.g. plugins,mcp
-EXTRA_BIN = ["~/.local/bin", "~/.local/share/npm/bin", "/opt/homebrew/bin", "/usr/local/bin",
+EXTRA_BIN = ["~/.local/bin", "~/.local/share/npm/bin", "~/.opencode/bin", "/opt/homebrew/bin", "/usr/local/bin",
              "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS"]
 STAMP = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
 LOG = []
@@ -287,6 +288,61 @@ def tokscale_autosubmit(man, m):
         if timer.stdout.strip() == "elapsed":
             run(["systemctl", "--user", "start", "--no-block", "tokscale-autosubmit.service"])
             say("tokscale: rearmed the systemd timer")
+
+
+# ---------- opencode ----------
+
+def write_json(path, d):
+    """Replace path in one step, so a program reading it never sees half a file."""
+    backup(path)
+    tmp = path + ".agent-config-tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    if os.path.exists(path):
+        shutil.copymode(path, tmp)
+    os.replace(tmp, path)
+
+
+def uses_opencode(man, m):
+    want = man.get("opencode")
+    return bool(want) and on(want["machines"], m, man) and m not in want.get("except", [])
+
+
+def opencode(man, m):
+    """Install OpenCode if it's missing, point its providers at this machine's key files, and turn it on in T3.
+
+    The keys themselves are never in the repo: each is a private file next to OpenCode's config.
+    """
+    if not uses_opencode(man, m):
+        return
+    want = man["opencode"]
+    if not have("opencode"):
+        run(["npm", "install", "-g", f"@opencode/cli@{want['version']}", "--no-audit", "--no-fund"])
+        say(f"opencode: installed {want['version']}")
+    folder = x("~/.config/opencode")
+    os.makedirs(folder, exist_ok=True)
+    entries = {}
+    for provider, name in want["key_files"].items():
+        # OpenCode 1's shape, which OpenCode 2 reads too, so one entry works on either.
+        entries[provider] = {"options": {"apiKey": "{file:%s}" % name}}
+        key = os.path.join(folder, name)
+        if os.path.isfile(key):
+            os.chmod(key, 0o600)
+        else:
+            say(f"opencode: no {provider} key on this machine; save it as {key}")
+    paths = [os.path.join(folder, n) for n in ("opencode.jsonc", "opencode.json")]
+    path = next((p for p in paths if os.path.isfile(p)), paths[0])
+    d = load_json(path, {"$schema": "https://opencode.ai/config.json"})
+    if _merge_dict(d, {"provider": entries}):
+        write_json(path, d)
+        say(f"opencode: set {', '.join(entries)} in {path}")
+    t3 = x("~/.t3/userdata/settings.json")
+    d = load_json(t3, None)
+    if d is not None and "opencode" not in d.get("providerInstances", {}):   # a later choice made in T3 stands
+        d.setdefault("providerInstances", {})["opencode"] = {"driver": "opencode", "enabled": True}
+        write_json(t3, d)
+        say("opencode: turned on in T3")
 
 
 # ---------- plugins & MCP ----------
@@ -559,6 +615,11 @@ def cmd_sync(cleanup=False):
         run(["git", "clone", "-q", url, REPO])
     man, files = render(REPO, m)
     durl = drift_url(man)
+    if "opencode" not in SKIP:
+        try:
+            opencode(man, m)                             # first: its instructions need its config folder
+        except Exception as e:
+            say(f"ERROR: opencode: {e}")
     for tool, f in files.items():
         if f["only_if_exists"] and not os.path.isdir(x(f["only_if_exists"])):
             continue
@@ -641,6 +702,23 @@ def cmd_drift():
                 print("\n".join(diff) or f"  {name}: same as the repo now")
 
 
+def cmd_keys(hosts):
+    man = load_manifest(REPO)
+    hosts = hosts or [m for m in man["machines"] if m != machine_id() and uses_opencode(man, m)]
+    for name in (man.get("opencode") or {}).get("key_files", {}).values():
+        dest = f"~/.config/opencode/{name}"
+        try:
+            with open(x(dest)) as f:
+                key = f.read()
+        except FileNotFoundError:
+            sys.exit(f"No key here to send: save it as {dest} first.")
+        for h in hosts:                                  # the key goes through stdin, never the command line
+            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", h,
+                                f"umask 077; mkdir -p ~/.config/opencode && cat > {dest} && chmod 600 {dest}"],
+                               input=key, capture_output=True, text=True)
+            print(f"{name}: " + (f"NOT sent to {h}: {r.stderr.strip()[-200:]}" if r.returncode else f"sent to {h}"), flush=True)
+
+
 def cmd_status():
     m = machine_id()
     state = load_json(STATE, {})
@@ -662,5 +740,7 @@ if __name__ == "__main__":
         cmd_drift()
     elif a[0] == "status":
         cmd_status()
+    elif a[0] == "keys":
+        cmd_keys(a[1:])
     else:
         print(__doc__)
