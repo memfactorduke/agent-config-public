@@ -38,7 +38,7 @@ Never tell me a provider (Codex, Claude or any other) is signed out or unavailab
 
 ## Which model subagents run on
 
-Every subagent uses the same model and the same effort setting as you. If you're Opus on xhigh, every subagent you start is Opus on xhigh.
+Every subagent uses the same model and the same effort setting as you, however small, quick or read-only its job is. If you're Opus on xhigh, a subagent that only looks something up is Opus on xhigh too. Never lower the effort to suit the job.
 
 Use a different model only in these cases:
 
@@ -46,7 +46,13 @@ Use a different model only in these cases:
 - **Computer use, images and Storyblocks.** Use Codex.
 - **I named a model.** Use that model for that job.
 
-In `delegate_task`, always set the provider, model and effort yourself, because each model has a different default effort. Give reviewers your effort setting too, or the closest one their model has. The effort option is called `effort` on Claude, `reasoningEffort` on GPT and `thought_level` on Neon. Neon (`gemini-4-neon`) runs through T3's Antigravity provider, which only some machines have. If you can't reach one, use Opus or Astra.
+In `delegate_task`, always set the provider and model. Then the effort:
+
+- **Same model as you:** leave the effort out. T3 copies your exact setting to the child, on this machine or a remote one.
+- **Different model:** set the effort to match yours, or the closest one that model has, because T3 otherwise uses that model's own default. `orchestrator_capabilities` shows your setting under `inheritedOptions`. The option is called `effort` on Claude, `reasoningEffort` on GPT and `thought_level` on Neon.
+- **A child you message again:** it stays on the effort it started with. If that isn't yours, change it with `t3_thread_configure` first.
+
+Neon (`gemini-4-neon`) runs through T3's Antigravity provider, which only some machines have. If you can't reach one, use Opus or Astra.
 
 ## Where subagents run
 
