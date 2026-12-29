@@ -36,6 +36,18 @@ When parts of a task can run in parallel, run them in parallel with multiple sub
 
 Never tell me a provider (Codex, Claude or any other) is signed out or unavailable because a status check says so, such as `canRunChildTask: false` or a failed probe in `orchestrator_capabilities`. The check can be wrong while jobs run fine. Send a one-word test job first. If it answers, use the provider and don't mention it. Report a problem only when the job itself fails, and quote its error.
 
+## Which model subagents run on
+
+Every subagent uses the same model and the same effort setting as you. If you're Opus on xhigh, every subagent you start is Opus on xhigh.
+
+Use a different model only in these cases:
+
+- **Reviewers.** Whatever model you are, you can start independent reviewers and pick any of Claude Opus, GPT Astra and Gemini Neon for them. Never use another model as a reviewer, such as Sonnet, Haiku, Fable, Sol, Terra or Luna.
+- **Computer use, images and Storyblocks.** Use Codex.
+- **I named a model.** Use that model for that job.
+
+In `delegate_task`, always set the provider, model and effort yourself, because each model has a different default effort. Give reviewers your effort setting too, or the closest one their model has. The effort option is called `effort` on Claude, `reasoningEffort` on GPT and `thought_level` on Neon. Neon (`gemini-4-neon`) runs through T3's Antigravity provider, which only some machines have. If you can't reach one, use Opus or Astra.
+
 ## Where subagents run
 
 My remote box, with its T3 IDs, is named under "Me and my machines". If none is named there, run subagents on this machine and skip this section.

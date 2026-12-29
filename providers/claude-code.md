@@ -1,6 +1,6 @@
 ## Claude Code
 
-The native `Agent` tool runs only Claude models, and only on this machine. Use it just for subagents that must stay here. Spawn everything else, including every Gemini and GPT subagent, through T3's `delegate_task`.
+The native `Agent` tool runs only Claude models, and only on this machine. Use it just for subagents that must stay here, and leave out `model` and `effort` so they run on yours. Spawn everything else, including Astra and Neon reviewers, through T3's `delegate_task`.
 
 - `t3_background_wait` takes `taskIds` for running Bash background commands or Monitors only—never `delegate_task` or `Agent` IDs (subagents wake you when you end your turn).
 - Default `t3_thread_send` to `mode: "auto"` (Claude runs can't be steered). Stop running turns before `t3_thread_organize` (`settle`).
