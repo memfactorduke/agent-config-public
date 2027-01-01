@@ -221,6 +221,7 @@
         "hillclimb": "all",
         "proof": "all",
         "bro": "all",
+        "catch-up": "all",
         "video-craft": "all"
       }
     }
