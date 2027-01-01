@@ -642,9 +642,10 @@ def cmd_sync(cleanup=False):
             os.unlink(x(p))
             say(f"removed {p}")
     for name, step in (("claude_settings", lambda: claude_settings(man.get("claude_settings", {}))),
+                       ("skills", lambda: skills(man, m, state, cleanup)),   # before plugins: on a slow connection those take minutes
                        ("tokscale", lambda: tokscale_autosubmit(man, m)),
                        ("plugins", lambda: plugins(man, m)), ("mcp", lambda: mcp(man, m)),
-                       ("guards", lambda: guards(man, m)), ("skills", lambda: skills(man, m, state, cleanup))):
+                       ("guards", lambda: guards(man, m))):
         if name in SKIP:
             continue
         try:
